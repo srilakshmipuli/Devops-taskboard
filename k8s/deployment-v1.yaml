@@ -1,0 +1,33 @@
+# =============================================================================
+# Task 3.1 — the "BEFORE" picture: v1 image, 2 replicas, NO database.
+#
+# Purpose: demonstrate the in-memory bug the readme describes:
+#   1. Tasks disappear when a Pod restarts (memory is wiped with the process)
+#   2. Each replica keeps its own task list (no shared state)
+# Record both behaviors as evidence, then Task 3.2 fixes them with RDS.
+# This manifest is intentionally minimal: no probes, no HPA, no netpol yet.
+# =============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: task-board-v1
+  namespace: task-board
+  labels:
+    app: task-board
+    version: v1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: task-board
+  template:
+    metadata:
+      labels:
+        app: task-board
+        version: v1
+    spec:
+      containers:
+        - name: task-board
+          image: 904854373513.dkr.ecr.ap-south-1.amazonaws.com/task-board:v1
+          ports:
+            - containerPort: 8080

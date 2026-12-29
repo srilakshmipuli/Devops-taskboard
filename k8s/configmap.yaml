@@ -1,0 +1,12 @@
+# Task 4.2 — non-sensitive database settings (readme: ConfigMap)
+# The endpoint is not a secret: it is unreachable from outside the VPC.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: task-board-db-config
+  namespace: task-board
+data:
+  DB_HOST: "task-board-db.cde6y2eqiobr.ap-south-1.rds.amazonaws.com"
+  DB_PORT: "5432"
+  DB_NAME: "taskboard"
+  DB_SSLMODE: "require"

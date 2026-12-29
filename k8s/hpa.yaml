@@ -1,0 +1,27 @@
+# =============================================================================
+# Task 4.6 — HorizontalPodAutoscaler: 2..5 replicas, 60% avg CPU.
+#
+# Requires: CPU requests set on the container (they are: 100m) and the
+# Metrics Server add-on (installed in Task 2.3).
+# Once ACTIVE, the HPA owns the replica count -> remove `replicas` from
+# deployment.yaml (readme requirement).
+# =============================================================================
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: task-board
+  namespace: task-board
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: task-board
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 60

@@ -1,0 +1,87 @@
+# =============================================================================
+# Task 4.5 — NetworkPolicies (requires enableNetworkPolicy=true on the VPC
+# CNI — verified ON in Task 2.3; without it these would be silently ignored).
+#
+# Strategy (readme): deny EVERYTHING first, then allow exactly three paths:
+#   1. ingress: tools namespace -> app pods, TCP 8080
+#   2. egress:  app pods -> kube-dns in kube-system, UDP+TCP 53
+#   3. egress:  app pods -> both RDS subnet CIDRs, TCP 5432 (ipBlock,
+#               because RDS is outside the cluster and has no pod labels)
+# =============================================================================
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: task-board
+spec:
+  podSelector: {}          # every pod in the namespace
+  policyTypes:
+    - Ingress
+    - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-from-tools
+  namespace: task-board
+spec:
+  podSelector:
+    matchLabels:
+      app: task-board
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: tools
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-egress-dns
+  namespace: task-board
+spec:
+  podSelector:
+    matchLabels:
+      app: task-board
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        # Both selectors in ONE list item = AND: kube-dns pods inside kube-system
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-egress-rds
+  namespace: task-board
+spec:
+  podSelector:
+    matchLabels:
+      app: task-board
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 10.0.10.0/24   # db subnet, AZ-a
+        - ipBlock:
+            cidr: 10.0.11.0/24   # db subnet, AZ-b
+      ports:
+        - protocol: TCP
+          port: 5432

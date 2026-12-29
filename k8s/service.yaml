@@ -1,0 +1,18 @@
+# Task 4.4 — ClusterIP Service (readme forbids LoadBalancer).
+# Reached inside the cluster on port 80; open from a laptop with:
+#   kubectl port-forward -n task-board svc/task-board 8080:80
+apiVersion: v1
+kind: Service
+metadata:
+  name: task-board
+  namespace: task-board
+  labels:
+    app: task-board
+spec:
+  type: ClusterIP
+  selector:
+    app: task-board
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080

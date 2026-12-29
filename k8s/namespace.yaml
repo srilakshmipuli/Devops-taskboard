@@ -1,0 +1,10 @@
+# Task 4.1 — the two namespaces (created early because Task 3.1 needs task-board)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: task-board
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tools

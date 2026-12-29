@@ -1,0 +1,37 @@
+# Version control
+.git/
+.gitignore
+
+# Docker files themselves (not needed inside the image)
+Dockerfile
+.dockerignore
+
+# Infrastructure and Kubernetes files - never belong in the app image
+terraform/
+k8s/
+docs/
+
+# Tests
+test/
+
+# Terraform state - must never leak into an image or a git commit
+*.tfstate*
+*.tfvars
+.terraform/
+
+# Python build artifacts
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Documentation
+README*
+readme.md
+*.md
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

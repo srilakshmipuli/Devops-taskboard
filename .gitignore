@@ -1,0 +1,28 @@
+# Terraform — never commit state or secrets (readme Task 2.5)
+*.tfstate*
+*.tfvars
+.terraform/
+# BUT do commit the dependency lock file:
+!*.terraform.lock.hcl
+
+# Kubernetes / local runtime files
+kubeconfig
+*.kubeconfig
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Never commit secret manifests (only secret.example.yaml is allowed)
+k8s/secret.yaml
+
+# Salesforce MCP plugin state
+.sf/

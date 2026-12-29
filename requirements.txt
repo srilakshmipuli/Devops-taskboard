@@ -1,0 +1,7 @@
+# v1 of the app uses only the Python standard library, so nothing is
+# strictly required to run it yet.
+#
+# psycopg2-binary is pre-installed here so the v2 image (Task 3.2, which
+# must add the PostgreSQL client library) needs no Dockerfile change.
+# It is harmless for v1: app.py does not import it until the RDS change.
+psycopg2-binary>=2.9,<3

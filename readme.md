@@ -2,6 +2,13 @@
 
 **Project:** DevOps Task Board
 
+> **📌 Solution documents:**
+> - **[`SOLUTION.md`](SOLUTION.md)** — full setup, verification, troubleshooting, teardown guide, and answers to the assessment questions
+> - **[`docs/architecture.md`](docs/architecture.md)** — architecture diagrams (topology, request path, deploy pipeline)
+> - **[`docs/evidence/`](docs/evidence)** — screenshots for every validation check (Tasks 2–5)
+>
+> This file below is the original assessment brief.
+
 ## Overview
 
 You have been assigned to deploy **DevOps Task Board**, a lightweight Python web application, to AWS. Users can create, view, complete, and delete tasks through a web interface and REST APIs. The application also exposes `/healthcheck` and `/readyz` endpoints.

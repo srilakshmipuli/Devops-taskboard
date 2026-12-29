@@ -1,0 +1,77 @@
+# =============================================================================
+# Task 4.3 — Deployment: v2 image, probes, rolling update, resources
+#
+# NOTE on `replicas`: INTENTIONALLY ABSENT. The HPA (hpa.yaml) is active and
+# owns the replica count — per readme Task 4.6. Re-applying this manifest
+# must not fight the HPA. (Gotcha worth documenting: with client-side apply,
+# re-applying right after removing the field can briefly default the count
+# to 1 — the HPA restores it to minReplicas=2 within ~15 seconds.)
+# =============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: task-board
+  namespace: task-board
+  labels:
+    app: task-board
+    version: v2
+spec:
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0   # never drop below current capacity during rollout
+      maxSurge: 1         # start one new pod before retiring an old one
+
+  selector:
+    matchLabels:
+      app: task-board
+
+  template:
+    metadata:
+      labels:
+        app: task-board
+        version: v2
+    spec:
+      containers:
+        - name: task-board
+          image: 904854373513.dkr.ecr.ap-south-1.amazonaws.com/task-board:v3
+          ports:
+            - containerPort: 8080
+
+          # Values injected from ConfigMap (non-secret) and Secret (credentials)
+          envFrom:
+            - configMapRef:
+                name: task-board-db-config
+            - secretRef:
+                name: task-board-db
+
+          # Readiness: is this pod actually usable? /readyz returns 503
+          # while the database is unreachable -> pod pulled from Service.
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+
+          # Liveness: is the process alive? /healthcheck is DB-independent
+          # BY DESIGN (readme 3.2.4) — a DB outage must not restart pods.
+          livenessProbe:
+            httpGet:
+              path: /healthcheck
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+
+          # The HPA cannot compute CPU utilization without a CPU request
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
