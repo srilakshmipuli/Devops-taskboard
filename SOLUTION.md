@@ -17,11 +17,9 @@
 7. [Design decisions and documented deviations](#7-design-decisions-and-documented-deviations)
 8. [Troubleshooting log — real incidents from the build](#8-troubleshooting-log--real-incidents-from-the-build)
 9. [Teardown — removing everything safely](#9-teardown--removing-everything-safely)
-10. [Evidence index](#10-evidence-index)
 
 Related documents:
 - [`docs/architecture.md`](docs/architecture.md) — full diagrams: network topology, request path, deploy pipeline
-- [`docs/evidence/`](docs/evidence) — one screenshot per check, named exactly as referenced below
 - [`readme.md`](readme.md) — the original assessment brief
 
 ---
@@ -356,20 +354,3 @@ aws s3 rb s3://task-board-tfstate-slp-9k2m --force
 ```
 
 The bucket is deliberately **not** part of the main destroy: state must outlive the resources it describes, and deleting it last prevents destroying infrastructure whose state you might still need.
-
----
-
-## 10. Evidence index
-
-Screenshots live in `docs/evidence/`, named to match the checks:
-
-| Task | Files |
-|---|---|
-| 2.1 State bucket | `task2.1-apply-success` · `task2.1-state-in-bucket` · `task2.1-backend-connected` · `task2.1-no-local-state` |
-| 2.2 Network | `task2.2-subnets` · `task2.2-nat` · `task2.2-routes` |
-| 2.3 EKS | `task2.3-nodes` · `task2.3-top` · `task2.3-console` · `task2.3-free-tier-evidence` |
-| 2.4 RDS | `task2.4-rds-console` · `task2.4-pod-connectivity` · `task2.4-laptop-blocked` |
-| 3.1 In-memory bug | `task3.1-pod1-has-task` · `task3.1-pod2-missing-task` · `task3.1-restart-lost-data` |
-| 3.2 PostgreSQL v2 | `task3.2-v2-logs` · `task3.2-v2-task-created` |
-| 4 Deployment | `task4-resources` · `task4-dashboard` · `task4-consistency` |
-| 5 Checks | `task5.1` … `task5.8` as referenced in §5 (incl. HPA timeline and scale-in) |
